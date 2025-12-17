@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cosmic Origin</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+/* ================= BASE ================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Orbitron', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: radial-gradient(circle at bottom, #020024, #000010 60%);
+    color: #e6f1ff;
+    overflow-x: hidden;
+}
+
+/* ================= SPACE BACKGROUND ================= */
+.space {
+    position: fixed;
+    width: 200%;
+    height: 200%;
+    top: -50%;
+    left: -50%;
+    z-index: -1;
+}
+
+.nebula {
+    background:
+        radial-gradient(circle at 30% 70%, rgba(90,0,140,0.4), transparent 40%),
+        radial-gradient(circle at 70% 30%, rgba(0,120,255,0.3), transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(0,255,200,0.15), transparent 60%);
+}
+
+.stars {
+    background: transparent url("https://raw.githubusercontent.com/VincentGarreau/particles.js/master/demo/media/star.png") repeat;
+    animation: starsMove 90s linear infinite;
+}
+
+@keyframes starsMove {
+    from { transform: translateY(0); }
+    to { transform: translateY(-1000px); }
+}
+
+/* ================= INPUT PANEL ================= */
+.cosmic-panel {
+    max-width: 900px;
+    margin: 120px auto;
+    padding: 50px;
+    background: rgba(5,10,30,0.65);
+    backdrop-filter: blur(18px);
+    border-radius: 25px;
+    text-align: center;
+    box-shadow: 0 0 60px rgba(0,150,255,0.25);
+}
+
+.cosmic-panel h1 {
+    font-size: 2.2rem;
+    margin-bottom: 10px;
+}
+
+.tagline {
+    opacity: 0.75;
+    margin-bottom: 50px;
+}
+
+/* ================= INPUT FIELDS ================= */
+.cosmic-field {
+    position: relative;
+}
+
+.cosmic-field input {
+    width: 100%;
+    padding: 16px;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(0,200,255,0.3);
+    border-radius: 14px;
+    color: #fff;
+    outline: none;
+}
+
+.cosmic-field span {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.8rem;
+    color: rgba(180,220,255,0.7);
+    pointer-events: none;
+    transition: 0.3s;
+    background: rgba(5,10,30,0.8);
+    padding: 0 6px;
+}
+
+.cosmic-field input:focus + span,
+.cosmic-field input:valid + span {
+    top: -8px;
+    font-size: 0.65rem;
+    color: #00eaff;
+}
+
+/* ================= NAME ROW ================= */
+.name-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-bottom: 70px;
+}
+
+/* ================= DOB TIMELINE ================= */
+.dob-orbit {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 70px;
+}
+
+.orbit-line {
+    position: absolute;
+    width: 90%;
+    height: 2px;
+    left: 5%;
+    background: linear-gradient(90deg, transparent, #00eaff, transparent);
+    box-shadow: 0 0 20px rgba(0,234,255,0.6);
+}
+
+.orbit-node {
+    width: 140px;
+    z-index: 1;
+}
+
+.orbit-node::before {
+    content: "";
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 12px;
+    height: 12px;
+    background: #00eaff;
+    border-radius: 50%;
+    box-shadow: 0 0 20px rgba(0,234,255,0.9);
+}
+
+/* ================= BUTTON ================= */
+.launch-btn {
+    padding: 16px 50px;
+    border-radius: 35px;
+    border: none;
+    background: linear-gradient(45deg, #00eaff, #7f5cff);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.launch-btn:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 40px rgba(0,234,255,0.9);
+}
+
+/* ================= OUTPUT SECTION ================= */
+.cosmic-output {
+    max-width: 1000px;
+    margin: 120px auto;
+    padding: 50px;
+    background: rgba(5,10,30,0.55);
+    backdrop-filter: blur(20px);
+    border-radius: 28px;
+    text-align: center;
+    display: none;
+}
+
+.output-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 30px;
+}
+
+.output-card {
+    background: rgba(0,0,0,0.4);
+    padding: 25px;
+    border-radius: 18px;
+    border: 1px solid rgba(0,200,255,0.25);
+}
+
+.output-card.full {
+    grid-column: span 2;
+}
+
+.label {
+    font-size: 0.7rem;
+    opacity: 0.6;
+}
+
+.value {
+    color: #00eaff;
+    margin-top: 6px;
+    display: block;
+}
+
+@media (max-width: 600px) {
+    .output-card.full {
+        grid-column: span 1;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="space nebula"></div>
+<div class="space stars"></div>
+
+<!-- ================= INPUT ================= -->
+<section class="cosmic-panel">
+    <h1>The Universe Knows Your Story</h1>
+    <p class="tagline">Know Yourself Through the Language of the Cosmos</p>
+
+    <div class="name-row">
+        <div class="cosmic-field">
+            <input type="text" id="fname" required>
+            <span>First Name</span>
+        </div>
+
+        <div class="cosmic-field">
+            <input type="text" id="lname" required>
+            <span>Last Name</span>
+        </div>
+    </div>
+
+    <div class="dob-orbit">
+        <div class="orbit-line"></div>
+
+        <div class="cosmic-field orbit-node">
+            <input type="number" id="day" required>
+            <span>Day</span>
+        </div>
+
+        <div class="cosmic-field orbit-node">
+            <input type="number" id="month" required>
+            <span>Month</span>
+        </div>
+
+        <div class="cosmic-field orbit-node">
+            <input type="number" id="year" required>
+            <span>Year</span>
+        </div>
+    </div>
+
+    <button class="launch-btn" onclick="showOutput()">🔭View Celestial Insight</button>
+</section>
+
+<!-- ================= OUTPUT ================= -->
+<section class="cosmic-output" id="output">
+    <h2>🌌 Cosmic Analysis</h2>
+    <p class="tagline">Your celestial data</p>
+
+    <div class="output-grid">
+        <div class="output-card">
+            <span class="label">Name</span>
+            <span class="value" id="outName"></span>
+        </div>
+
+        <div class="output-card">
+            <span class="label">Date of Birth</span>
+            <span class="value" id="outDob"></span>
+        </div>
+
+        <div class="output-card full">
+            <span class="label">Cosmic Message</span>
+            <span class="value" id="value"></span>
+        </div>
+    </div>
+</section>
+
+<script>
+    const zodiacSigns = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
+    const goodLifeRecommendations = [
+  "Feed a street dog or cat today",
+  "Help an elderly person cross the road",
+  "Donate clothes you no longer use",
+  "Plant a tree or take care of a plant",
+  "Call your parents or grandparents",
+  "Help a friend with their studies or work",
+  "Offer food to someone in need",
+  "Smile and be polite to everyone you meet",
+  "Avoid gossip and speak kindly today",
+  "Give water to birds in summer",
+  "Support a local small business",
+  "Teach something useful to a younger student",
+  "Pick up trash from your surroundings",
+  "Donate books to a school or library",
+  "Respect traffic rules and drive patiently",
+  "Meditate or sit quietly for 10 minutes",
+  "Forgive someone and let go of anger",
+  "Share your knowledge freely",
+  "Help a street vendor if possible",
+  "Compliment someone genuinely",
+  "Save water and electricity",
+  "Stand up for someone being treated unfairly",
+  "Spend quality time with family",
+  "Avoid wasting food today",
+  "Help an animal in distress",
+  "Listen carefully when someone is talking",
+  "Practice gratitude for what you have",
+  "Help clean a public place",
+  "Encourage someone who feels low",
+  "End the day by reflecting on good deeds"
+];
+    const victimCardCompliments = [
+  "You always do good for others but never get the same in return",
+  "You care deeply, even when people take you for granted",
+  "You give your best, even when no one notices",
+  "You help everyone, but no one asks how you are",
+  "Your kindness is often misunderstood as weakness",
+  "You stay loyal, even when others walk away",
+  "You put others first, even at your own cost",
+  "You forgive easily, even when people hurt you repeatedly",
+  "You listen to everyone, but no one truly listens to you",
+  "You support people silently, without expecting credit",
+  "You keep trying, even when life keeps testing you",
+  "You stay honest in a world that rewards shortcuts",
+  "You stay strong, even when you feel exhausted inside",
+  "You give love freely, even when it’s not returned",
+  "You believe in people longer than they deserve",
+  "You sacrifice your comfort for others’ happiness",
+  "You carry emotional weight without complaining",
+  "You stand by people during their worst phases",
+  "You stay humble despite being taken advantage of",
+  "You show empathy where others show indifference",
+  "You stay patient even when treated unfairly",
+  "You do the right thing, even when it costs you",
+  "You expect little, yet still get disappointed",
+  "You keep your promises, even when others don’t",
+  "You remain kind in situations that harden others",
+  "You invest emotionally more than most people",
+  "You give chances when others would walk away",
+  "You stay respectful even when disrespected",
+  "You try to understand everyone’s pain",
+  "You hide your struggles to protect others",
+  "You keep helping without counting favors",
+  "You stay calm while chaos surrounds you",
+  "You accept blame even when it’s not yours",
+  "You love deeply in a shallow world",
+  "You stay genuine despite being hurt before",
+  "You don’t expect applause for your sacrifices",
+  "You keep trusting even after being betrayed",
+  "You absorb pain so others don’t have to",
+  "You give emotional support without asking back",
+  "You stay soft-hearted in a harsh environment",
+  "You always show up for people",
+  "You keep giving, even when you feel empty",
+  "You stay hopeful when things fall apart",
+  "You do good quietly, without recognition",
+  "You stay selfless even when it hurts",
+  "You believe karma will notice someday",
+  "You put love before ego",
+  "You remain kind when it’s hardest",
+  "You deserve more than what life gives you",
+  "You are strong in ways no one sees"
+];
+    const futurePredictions = [
+  "You will achieve financial abundance in your life",
+  "You will become a crorepati through your hard work",
+  "Your career will take a powerful positive turn soon",
+  "A big opportunity will change your future",
+  "Your patience will soon be rewarded",
+  "You will achieve success beyond your expectations",
+  "Your skills will bring you recognition and respect",
+  "Money will start flowing from multiple sources",
+  "You will build a stable and prosperous life",
+  "Your efforts will finally pay off",
+  "You will inspire others with your journey",
+  "A dream you have will soon come true",
+  "You will reach a position of leadership",
+  "Your confidence will unlock new doors",
+  "You will overcome all financial struggles",
+  "Your name will be known for your achievements",
+  "You will find balance between success and happiness",
+  "A major breakthrough is on the way",
+  "You will make wise decisions that shape your future",
+  "Your dedication will set you apart from others",
+  "You will achieve long-term stability",
+  "Your hard work will create generational wealth",
+  "You will turn challenges into stepping stones",
+  "Luck will favor you when you least expect it",
+  "Your future will be brighter than your past",
+  "You will gain respect for your integrity",
+  "Your ambitions will turn into reality",
+  "You will reach financial independence",
+  "Your growth will surprise everyone around you",
+  "Success will follow your persistence"
+];
+const compliments = [
+  "You have a very kind heart",
+  "Your presence makes people feel comfortable",
+  "You handle situations with great maturity",
+  "You have a strong and positive mindset",
+  "You inspire others without even trying",
+  "Your hard work truly shows",
+  "You have a great sense of responsibility",
+  "You are more capable than you realize",
+  "Your dedication is admirable",
+  "You bring positive energy wherever you go",
+  "You have a calm and reassuring nature",
+  "Your honesty sets you apart",
+  "You are a great listener",
+  "Your confidence is quietly powerful",
+  "You make difficult things look easy",
+  "You have a natural leadership quality",
+  "Your consistency is your strength",
+  "You are thoughtful and considerate",
+  "You have a creative way of thinking",
+  "Your efforts never go unnoticed",
+  "You are dependable and trustworthy",
+  "You handle pressure with grace",
+  "Your kindness leaves a lasting impact",
+  "You always try to do the right thing",
+  "You have a beautiful way of expressing yourself",
+  "Your patience is impressive",
+  "You uplift people around you",
+  "You are stronger than your challenges",
+  "You bring value to every team",
+  "You are growing into your best version",
+  "You deserve all the success coming your way"
+];
+
+function showOutput() {
+    const fname = document.getElementById("fname").value;
+    const lname = document.getElementById("lname").value;
+    const day = parseInt(document.getElementById("day").value);
+    const month = parseInt(document.getElementById("month").value);
+    const year = parseInt(document.getElementById("year").value);
+
+    if (!fname || !lname || isNaN(day) || isNaN(month) || isNaN(year)) {
+        alert("Please complete all cosmic inputs ✨");
+        return;
+    }
+
+    document.getElementById("outName").innerText = fname + " " + lname;
+    document.getElementById("outDob").innerText = `${day}/${month}/${year}`;
+    const analysis=document.getElementById('value');
+    first_msg=`Hello ${fname} ${lname} Your Zodiac sign is ${zodiacSigns[month-1]}  , ${victimCardCompliments[(day*month)%50]},${compliments[day]} ,Reccomendation :  ${goodLifeRecommendations[(fname.length*lname.length*year)%30]}, ${futurePredictions[(day*month*year)%30]}`;
+    analysis.innerHTML=first_msg;
+    document.getElementById("output").style.display = "block";
+    document.getElementById("output").scrollIntoView({ behavior: "smooth" });
+}
+</script>
+
+</body>
+</html>
